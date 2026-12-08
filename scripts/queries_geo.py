@@ -442,11 +442,13 @@ q(
     title="How long is the trail",
     asks="Measure each trail segment from its geometry, and compare with the "
          "distance recorded in the data.",
-    how="geof:length measures a LineString. The dataset also stores "
-        "bs:distanceKm, computed when the data was built as the straight-line "
-        "distance between the endpoints. The segment geometry bends through a "
-        "midpoint, so the measured length should be a little longer -- and if "
-        "it weren't, something would be wrong.",
+    how="geof:length measures a LineString, in the unit its second argument "
+        "names. The dataset also stores bs:distanceKm, computed when the data "
+        "was built as the straight-line distance between the endpoints and "
+        "written to a tenth of a kilometre. The segment geometry bends through "
+        "a midpoint, so the measured length can only be longer than the "
+        "straight line -- but the stored figure is rounded, so the comparison "
+        "has to allow for that.",
     diagram="""
     the geometry is a three-point line, deliberately bent:
 
@@ -455,21 +457,32 @@ q(
                  .--------'
         shop B *-'
 
-    bs:distanceKm   = straight line A to B      (stored)
+    bs:distanceKm   = straight line A to B      (stored, to 0.1 km)
     geof:length     = along the bent line       (measured)
 
-    measured  >  stored,  always, by the amount of the bend.
+    measured  >=  straight line,  always: the bend can only add.
 
-    Two numbers that should differ in a known direction are a good
-    consistency check: if the sign ever flips, a geometry has been
-    written wrongly.
+    The nudge is the same two hundredths of a degree on every segment,
+    so on a long one it adds only tens of metres -- less than the
+    0.1 km the stored figure was rounded to. These are the ten longest
+    segments on the trail, and half of them come out equal.
+
+    So the check is: measured below stored by more than 0.05 km means a
+    geometry written wrongly. Two numbers that should differ in a known
+    direction make a good consistency check, provided it allows for the
+    precision each was written to.
     """,
     learn=[
         "geof:length, geof:area and geof:perimeter measure geometries; "
         "geof:envelope, geof:convexHull, geof:buffer and geof:boundary derive "
         "new ones.",
+        "The unit is an argument here too: geof:length(?line, uom:metre). "
+        "Leave it out and the column comes back empty, with no error, because "
+        "a function error inside a BIND leaves the variable unbound. GeoSPARQL "
+        "1.1's one-argument form is geof:metricLength.",
         "Storing a derived number and measuring it are different things. "
-        "Comparing them catches errors.",
+        "Comparing them catches errors, once the comparison allows for how "
+        "precisely the stored number was written.",
         "Deriving geometry in the query rather than storing it keeps the data "
         "smaller, at the cost of doing the work every time.",
     ],
@@ -479,14 +492,19 @@ WHERE {
        rdfs:label ?label ;
        bs:distanceKm ?storedKm ;
        geo:hasDefaultGeometry/geo:asWKT ?line .
-  BIND( ROUND(geof:length(?line) / 100) / 10 AS ?measuredKm )
+  BIND( ROUND(geof:length(?line, <http://www.opengis.net/def/uom/OGC/1.0/metre>) / 100) / 10
+        AS ?measuredKm )
 }
 ORDER BY DESC(?storedKm)
 LIMIT 10""",
     data=DFULL,
     engines=(EDITOR, HOLOS),
     notes="geof:length is a linear measure, so it shares q57's fate on Jena: "
-          "registered, callable, and unbound on return. HOLOS answers it.",
+          "registered, callable, and unbound on return. HOLOS answers it. "
+          "Until December 2026 this query called geof:length(?line) with no "
+          "unit, and ?measuredKm was empty on every engine, with nothing to "
+          "say why: the ten rows were all there, so a row count passed it. "
+          "The checker now fails a column that no row fills.",
 )
 
 q(
