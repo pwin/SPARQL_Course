@@ -51,7 +51,7 @@
     ./scripts/setup-holos.ps1 -Query queries\05-property-paths\q31-walking-the-trail-in-either-direction.rq
 #>
 param(
-    [string]$Version   = "0.34.0",
+    [string]$Version   = "0.34.1",
     [string]$InstallTo,
     [string]$HolosExe,
     [string]$Data      = "bookshop-trail-full.ttl",

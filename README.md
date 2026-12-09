@@ -104,7 +104,7 @@ and says so if it does not. To build HOLOS from source instead, add
 [Rust](https://rustup.rs) 1.90 or newer and, for RocksDB, the Visual Studio
 Build Tools with the C++ workload. The
 [releases page](https://github.com/pwin/SemopsSystem/releases) has builds for macOS and Linux too. The
-script installs 0.34.0, the release the editor runs from its version 2.5.2, so
+script installs 0.34.1, the release the editor runs from its version 2.6.0, so
 the two columns below measure one engine.
 
 HOLOS will answer a query straight from a Turtle file with no server at all,
