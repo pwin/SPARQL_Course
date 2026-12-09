@@ -4,10 +4,10 @@
     and optionally start its HTTP server.
 
 .DESCRIPTION
-    HOLOS is an RDF 1.2 triplestore with SPARQL 1.2 and 45 GeoSPARQL
+    HOLOS is an RDF 1.2 triplestore with SPARQL 1.2 and 73 GeoSPARQL
     functions. It is part of SemOps System (https://github.com/pwin/SemopsSystem),
     the same engine the Turtle Editor Viewer runs in the browser. With -Install
-    this script downloads the Windows release from GitHub (about 11 MB), checks
+    this script downloads the Windows release from GitHub (about 12 MB), checks
     it against the SHA256SUMS published with the release, and unpacks holos.exe
     and holos-server.exe under lib\holos\.
     Nothing is installed system-wide: deleting lib\holos undoes it.
@@ -51,7 +51,7 @@
     ./scripts/setup-holos.ps1 -Query queries\05-property-paths\q31-walking-the-trail-in-either-direction.rq
 #>
 param(
-    [string]$Version   = "0.31.0",
+    [string]$Version   = "0.34.0",
     [string]$InstallTo,
     [string]$HolosExe,
     [string]$Data      = "bookshop-trail-full.ttl",
