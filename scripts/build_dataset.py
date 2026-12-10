@@ -91,6 +91,17 @@ def lit(s: str, lang: str | None = None, direction: str | None = None) -> str:
     return out
 
 
+# A base direction ("..."@ar--rtl) is RDF 1.2. Turtle 1.1's LANGTAG allows no empty
+# subtag, so a strict 1.1 parser stops at the "--". The 1.1 dataset promises any
+# SPARQL 1.1 engine, so it keeps the language tag and drops the direction; the
+# module file and the 1.2 datasets keep both.
+BASE_DIRECTION = re.compile(r'(["\'])(@[A-Za-z]+(?:-[A-Za-z0-9]+)*)--(?:ltr|rtl)\b')
+
+
+def without_base_direction(text: str) -> str:
+    return BASE_DIRECTION.sub(r"\1\2", text)
+
+
 def typed(value, datatype: str) -> str:
     return f'"{value}"^^{datatype}'
 
@@ -1173,7 +1184,9 @@ def main() -> None:
         "bookshop-trail-1.1.ttl":
             ("THE BOOKSHOP TRAIL -- COMPLETE DATASET, RDF 1.1",
              "Files 01 to 09 in one document. Loads in any SPARQL 1.1 engine, "
-             "including the SPARQL panel of the Turtle Editor Viewer. Start here."),
+             "including the SPARQL panel of the Turtle Editor Viewer. Start here. "
+             "The right-to-left titles in 06-books.ttl carry their language "
+             "tag alone here, without RDF 1.2's base direction."),
         "bookshop-trail-1.2.ttl":
             ("THE BOOKSHOP TRAIL -- COMPLETE DATASET, RDF 1.2",
              "Files 01 to 10. Needs an RDF 1.2 parser: it contains annotation "
@@ -1190,7 +1203,8 @@ def main() -> None:
         body = [prefix_block(), "\n\n", banner(title, blurb)]
         for part in parts:
             body.append(f"\n#\n#  ==== {part} " + "=" * (60 - len(part)) + "\n#\n\n")
-            body.append(strip_prologue(written[part]))
+            text = strip_prologue(written[part])
+            body.append(without_base_direction(text) if name == "bookshop-trail-1.1.ttl" else text)
         text = "".join(body)
         (DATA / name).write_text(text, encoding="utf-8")
         written_combined[name] = text
