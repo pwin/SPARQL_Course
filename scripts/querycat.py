@@ -118,6 +118,10 @@ class Query:
     data: str = D11
     engines: tuple = ALL
     notes: str = ""             # engine caveats, gotchas
+    # Columns the query projects that are meant to come back empty in every
+    # row. The checker fails any other column that no row binds: that is what
+    # a function error inside a BIND looks like, and a row count cannot see it.
+    unbound: tuple = ()
     # Prefixes a query needs but does not mention, if any. Nothing needs this
     # except a CONSTRUCT whose output vocabulary is wider than its template.
     extra_prefixes: tuple = ()

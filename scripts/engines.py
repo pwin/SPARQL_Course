@@ -9,13 +9,16 @@ Environment overrides:
 
     JENA_HOME     default C:/apache-jena-6.2.0
     HOLOS_EXE     default: the SemOps System release scripts/setup-holos.ps1
-                  -Install unpacks under lib/holos/, else a source build of the
-                  workspace at C:/repos/SemopsSystem/target/release/holos.exe
+                  -Install unpacks under lib/holos/, else a source build of a
+                  SemopsSystem checkout beside this one
+                  (../SemopsSystem/target/release/holos.exe)
     EDITOR_HOME   a checkout of the Turtle Editor Viewer, used ONLY to borrow
-                  its node_modules so Comunica can be run headless here.
-                  Learners never need this: the editor itself is used online
-                  at https://semantechs.co.uk/turtle-editor-viewer/ . Without
-                  a checkout, run the checker with --engine holos --engine fuseki.
+                  its node_modules so the editor's engine can be run headless
+                  here; default, a checkout beside this one
+                  (../turtle-editor-viewer). Learners never need this: the
+                  editor itself is used online at
+                  https://semantechs.co.uk/turtle-editor-viewer/ . Without a
+                  checkout, run the checker with --engine holos --engine fuseki.
     NODE_EXE      any Node >= 18. The editor's engine is a WebAssembly module
                   with no dependencies; the Comunica it replaced needed Node 22.
     HOLOS_WASM_ENTRY
@@ -40,15 +43,18 @@ JENA_HOME = Path(os.environ.get("JENA_HOME", r"C:/apache-jena-6.2.0"))
 def default_holos_exe() -> Path:
     """The holos.exe that scripts/setup-holos.ps1 -Install unpacks under lib/holos/
     (it keeps one version there), else a source build of the SemOps System workspace."""
-    unpacked = sorted((Path(__file__).resolve().parent.parent / "lib" / "holos")
-                      .glob("holos-*/holos.exe"))
+    unpacked = sorted((COURSE_ROOT / "lib" / "holos").glob("holos-*/holos.exe"))
     if unpacked:
         return unpacked[-1]
-    return Path(r"C:/repos/SemopsSystem/target/release/holos.exe")
+    return COURSE_ROOT.parent / "SemopsSystem" / "target" / "release" / "holos.exe"
 
 
+# The sibling checkouts are found beside this one, wherever that is. They were
+# fixed C:/repos paths, which on a machine with the repositories elsewhere sent
+# the editor column to a directory that did not exist.
+COURSE_ROOT = Path(__file__).resolve().parent.parent
 HOLOS_EXE = Path(os.environ.get("HOLOS_EXE") or default_holos_exe())
-EDITOR_HOME = Path(os.environ.get("EDITOR_HOME", r"C:/repos/turtle-editor-viewer"))
+EDITOR_HOME = Path(os.environ.get("EDITOR_HOME") or COURSE_ROOT.parent / "turtle-editor-viewer")
 NODE_EXE = os.environ.get("NODE_EXE") or shutil.which("node") or "node"
 
 # GeoSPARQL for Jena.  The stock ARQ command line does not register the geof:
@@ -154,13 +160,29 @@ def _canon_term(cell) -> str:
 class Result:
     """What one engine made of one query."""
 
-    def __init__(self, engine, ok, rows=None, bindings=None, error=None, raw=""):
+    def __init__(self, engine, ok, rows=None, bindings=None, error=None, raw="", vars=None):
         self.engine = engine
         self.ok = ok
         self.rows = rows
         self.bindings = bindings or []
         self.error = error
         self.raw = raw
+        # The variables a SELECT projects, from the results' head. Kept because
+        # a column no row binds is invisible in `bindings`: a variable that is
+        # never bound simply does not appear.
+        self.vars = list(vars or [])
+
+    def empty_columns(self) -> list[str]:
+        """Projected variables that no row binds, when there are rows at all.
+
+        A function given an argument it cannot use raises an error, and an
+        error in a BIND leaves the variable unbound: the query returns every
+        row it promised with one column blank, and nothing says why. q59 did
+        that for months, row count correct, on every engine.
+        """
+        if not self.bindings:
+            return []
+        return [v for v in self.vars if not any(v in row for row in self.bindings)]
 
     def signature(self) -> str:
         """A canonical form, so two engines' answers can be compared.
@@ -228,7 +250,8 @@ def _parse_results(engine, text, stderr=""):
         return Result(engine, True, rows=1,
                       bindings=[{"_ask": {"value": str(doc["boolean"]).lower()}}], raw=stderr)
     binds = doc.get("results", {}).get("bindings", [])
-    return Result(engine, True, rows=len(binds), bindings=binds, raw=stderr)
+    return Result(engine, True, rows=len(binds), bindings=binds, raw=stderr,
+                  vars=doc.get("head", {}).get("vars", []))
 
 
 # ------------------------------------------------------------------ Jena ARQ

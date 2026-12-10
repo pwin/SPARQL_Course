@@ -99,6 +99,13 @@ def main() -> int:
             if r.ok:
                 cells.append(f"{name}:{r.rows:>4}  ")
                 sigs[name] = r.signature()
+                # Rows, but a column nothing filled: a function error in a
+                # BIND, most likely, and invisible to the row count.
+                empty = [v for v in r.empty_columns() if v not in item.unbound]
+                if empty:
+                    failures.append(
+                        f"{item.qid} on {name}: " + ", ".join(f"?{v}" for v in empty)
+                        + f" unbound in all {r.rows} rows")
             else:
                 cells.append(f"{name}:FAIL ")
                 failures.append(f"{item.qid} on {name}: {r.error}")

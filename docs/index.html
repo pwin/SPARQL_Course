@@ -7179,7 +7179,8 @@ WHERE {
        rdfs:label ?label ;
        bs:distanceKm ?storedKm ;
        geo:hasDefaultGeometry/geo:asWKT ?line .
-  BIND( ROUND(geof:length(?line) / 100) / 10 AS ?measuredKm )
+  BIND( ROUND(geof:length(?line, &lt;http://www.opengis.net/def/uom/OGC/1.0/metre&gt;) / 100) / 10
+        AS ?measuredKm )
 }
 ORDER BY DESC(?storedKm)
 LIMIT 10
@@ -7196,7 +7197,8 @@ LIMIT 10
        <span class="t-pname">rdfs:label</span> <span class="t-var">?label</span> ;
        <span class="t-pname">bs:distanceKm</span> <span class="t-var">?storedKm</span> ;
        <span class="t-pname">geo:hasDefaultGeometry</span>/<span class="t-pname">geo:asWKT</span> <span class="t-var">?line</span> .
-  <span class="t-kw">BIND</span>( <span class="t-fn">ROUND</span>(<span class="t-pname">geof:length</span>(<span class="t-var">?line</span>) / <span class="t-num">100</span>) / <span class="t-num">10</span> <span class="t-kw">AS</span> <span class="t-var">?measuredKm</span> )
+  <span class="t-kw">BIND</span>( <span class="t-fn">ROUND</span>(<span class="t-pname">geof:length</span>(<span class="t-var">?line</span>, <span class="t-iri">&lt;http://www.opengis.net/def/uom/OGC/1.0/metre&gt;</span>) / <span class="t-num">100</span>) / <span class="t-num">10</span>
+        <span class="t-kw">AS</span> <span class="t-var">?measuredKm</span> )
 }
 <span class="t-kw">ORDER</span> <span class="t-kw">BY</span> <span class="t-kw">DESC</span>(<span class="t-var">?storedKm</span>)
 <span class="t-kw">LIMIT</span> <span class="t-num">10</span></code></pre></div>
@@ -7205,9 +7207,9 @@ LIMIT 10
   <div class="mech">
     <div class="mech-prose">
       <h4>How it works</h4>
-      <p>geof:length measures a LineString. The dataset also stores bs:distanceKm, computed when the data was built as the straight-line distance between the endpoints. The segment geometry bends through a midpoint, so the measured length should be a little longer -- and if it weren't, something would be wrong.</p>
+      <p>geof:length measures a LineString, in the unit its second argument names. The dataset also stores bs:distanceKm, computed when the data was built as the straight-line distance between the endpoints and written to a tenth of a kilometre. The segment geometry bends through a midpoint, so the measured length can only be longer than the straight line -- but the stored figure is rounded, so the comparison has to allow for that.</p>
       <h4>What to take away</h4>
-      <ul class="learn"><li>geof:length, geof:area and geof:perimeter measure geometries; geof:envelope, geof:convexHull, geof:buffer and geof:boundary derive new ones.</li><li>Storing a derived number and measuring it are different things. Comparing them catches errors.</li><li>Deriving geometry in the query rather than storing it keeps the data smaller, at the cost of doing the work every time.</li></ul>
+      <ul class="learn"><li>geof:length, geof:area and geof:perimeter measure geometries; geof:envelope, geof:convexHull, geof:buffer and geof:boundary derive new ones.</li><li>The unit is an argument here too: geof:length(?line, uom:metre). Leave it out and the column comes back empty, with no error, because a function error inside a BIND leaves the variable unbound. GeoSPARQL 1.1's one-argument form is geof:metricLength.</li><li>Storing a derived number and measuring it are different things. Comparing them catches errors, once the comparison allows for how precisely the stored number was written.</li><li>Deriving geometry in the query rather than storing it keeps the data smaller, at the cost of doing the work every time.</li></ul>
     </div>
     <figure class="diagram">
       <pre>    the geometry is a three-point line, deliberately bent:
@@ -7217,18 +7219,24 @@ LIMIT 10
                  .--------'
         shop B *-'
 
-    bs:distanceKm   = straight line A to B      (stored)
+    bs:distanceKm   = straight line A to B      (stored, to 0.1 km)
     geof:length     = along the bent line       (measured)
 
-    measured  &gt;  stored,  always, by the amount of the bend.
+    measured  &gt;=  straight line,  always: the bend can only add.
 
-    Two numbers that should differ in a known direction are a good
-    consistency check: if the sign ever flips, a geometry has been
-    written wrongly.
+    The nudge is the same two hundredths of a degree on every segment,
+    so on a long one it adds only tens of metres -- less than the
+    0.1 km the stored figure was rounded to. These are the ten longest
+    segments on the trail, and half of them come out equal.
+
+    So the check is: measured below stored by more than 0.05 km means a
+    geometry written wrongly. Two numbers that should differ in a known
+    direction make a good consistency check, provided it allows for the
+    precision each was written to.
     </pre>
     </figure>
   </div>
-  <div class="callout callout-note"><b>Note.</b> geof:length is a linear measure, so it shares q57's fate on Jena: registered, callable, and unbound on return. HOLOS answers it.</div>
+  <div class="callout callout-note"><b>Note.</b> geof:length is a linear measure, so it shares q57's fate on Jena: registered, callable, and unbound on return. HOLOS answers it. Until December 2026 this query called geof:length(?line) with no unit, and ?measuredKm was empty on every engine, with nothing to say why: the ten rows were all there, so a row count passed it. The checker now fails a column that no row fills.</div>
   <div class="engines"><span class="eng eng-ok">Editor<b>10</b></span><span class="eng eng-ok">HOLOS<b>10</b></span><span class="eng eng-na" title="not claimed for this engine">Fuseki</span><span class="datafile">bookshop-trail-full.ttl</span></div>
 </article>
 
