@@ -67,9 +67,8 @@ keeps them out.
 | **Apache Jena** and **Fuseki** | Apache-2.0 | installed separately by the user |
 | **Apache Derby** | Apache-2.0 | copied from a local Apache SIS install, or downloaded from Maven Central, by `scripts/setup-geosparql.ps1` |
 | **ROBOT** (OWL 2 profile checking) | BSD-3-Clause | downloaded by the user; the command is in `scripts/check_owl.py` |
-| **HOLOS** (`holos-wasm`) | MIT OR Apache-2.0 | the SPARQL 1.2 engine behind the Turtle Editor Viewer |
+| **HOLOS**, part of **SemOps System** | MIT OR Apache-2.0 | `scripts/setup-holos.ps1 -Install` downloads the release from GitHub and checks its SHA-256; the Turtle Editor Viewer carries the same engine as `semops-wasm` |
 | **Turtle Editor Viewer** | MIT | a separate project by the same author |
-| **HOLOS** | see its own repository | a separate project |
 | **pyproj** | MIT | `pip install pyproj` |
 
 ### The EPSG geodetic dataset — read this one
