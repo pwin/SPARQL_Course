@@ -16,6 +16,8 @@
 ############################################################################
 #  Files 01 to 09 in one document. Loads in any SPARQL 1.1 engine,
 #  including the SPARQL panel of the Turtle Editor Viewer. Start here.
+#  The right-to-left titles in 06-books.ttl carry their language tag
+#  alone here, without RDF 1.2's base direction.
 #
 
 #
@@ -3814,8 +3816,8 @@ bt:book-granite-and-rain
 # ------------------------------------------------------------------------
 bt:book-the-dark-sea-ar
     a                    bs:Translation, bs:Work ;
-    rdfs:label           "البحر المظلم"@ar--rtl ;
-    dct:title            "البحر المظلم"@ar--rtl ;
+    rdfs:label           "البحر المظلم"@ar ;
+    dct:title            "البحر المظلم"@ar ;
     bs:translationOf     bt:book-the-dark-sea ;
     bs:author            bt:author-elin-morgan ;
     bs:translatedBy      bt:author-noor-haddad ;
@@ -3829,8 +3831,8 @@ bt:book-the-dark-sea-ar
 
 bt:book-the-selkie-ledger-ar
     a                    bs:Translation, bs:Work ;
-    rdfs:label           "سجل السيلكي"@ar--rtl ;
-    dct:title            "سجل السيلكي"@ar--rtl ;
+    rdfs:label           "سجل السيلكي"@ar ;
+    dct:title            "سجل السيلكي"@ar ;
     bs:translationOf     bt:book-the-selkie-ledger ;
     bs:author            bt:author-torin-mackay ;
     bs:translatedBy      bt:author-noor-haddad ;
@@ -3844,8 +3846,8 @@ bt:book-the-selkie-ledger-ar
 
 bt:book-cold-harbour-he
     a                    bs:Translation, bs:Work ;
-    rdfs:label           "מעגן קר"@he--rtl ;
-    dct:title            "מעגן קר"@he--rtl ;
+    rdfs:label           "מעגן קר"@he ;
+    dct:title            "מעגן קר"@he ;
     bs:translationOf     bt:book-cold-harbour ;
     bs:author            bt:author-rhona-blackwood ;
     bs:publishedBy       bt:pub-lodestone-group ;

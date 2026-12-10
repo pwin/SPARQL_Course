@@ -231,6 +231,8 @@ data/
   11-bng-geometry.ttl        the same places on the British National Grid
 
   bookshop-trail-1.1.ttl     files 01-09   -- any SPARQL 1.1 engine
+                             (06's right-to-left titles keep their language tag,
+                              not the RDF 1.2 base direction)
   bookshop-trail-1.2.ttl     files 01-10   -- needs an RDF 1.2 parser
   bookshop-trail-full.ttl    files 01-11   -- adds the second coordinate system
   bookshop-trail.trig        the same triples in named graphs, for module 08
